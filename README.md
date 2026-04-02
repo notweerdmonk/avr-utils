@@ -2,6 +2,8 @@
 
 A header-only C library providing utilities for AVR microcontrollers (ATmega family) using `avr-libc`.
 
+---
+
 ## Features
 
 - **GPIO Manipulation** (`avr_io.h`) - Register read/write, pin direction, set/clear/toggle, immediate addressing macros for smaller code size, and software pin debouncing
@@ -16,6 +18,8 @@ A header-only C library providing utilities for AVR microcontrollers (ATmega fam
 - ATmega328/328P
 - Other ATmega family devices (with fallback implementations for some features)
 
+---
+
 ## Installation
 
 This is a header-only library. Copy the `include/` directory to your project and add it to your include path:
@@ -23,6 +27,8 @@ This is a header-only library. Copy the `include/` directory to your project and
 ```bash
 avr-gcc -Ipath/to/avr-utils/include -mmcu=atmega328p ...
 ```
+
+---
 
 ## Usage
 
@@ -187,6 +193,8 @@ For functions with implementations (hex conversion), define `AVR_UTIL_UTILITY_IM
 avr-gcc -Iinclude -mmcu=atmega328p -DAVR_UTIL_UTILITY_IMPL -Os main.c -o main.elf
 ```
 
+---
+
 ## License
 
 MIT License - see LICENSE file for details.
@@ -194,3 +202,7 @@ MIT License - see LICENSE file for details.
 ## Author
 
 notweerdmonk (2026)
+
+## Acknowledgements
+
+Documentation created with [OpenCode](https://opencode.ai) (qwen3.6 plus free model).

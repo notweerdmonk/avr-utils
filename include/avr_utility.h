@@ -25,6 +25,7 @@
  * @file avr_utility.h
  * @brief Utility and helper macros for AVR development
  * @author notweerdmonk
+ * @version 1.0.0
  * 
  * This header provides various utility macros including:
  * - Compiler attributes

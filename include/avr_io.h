@@ -25,6 +25,7 @@
  * @file avr_io.h
  * @brief GPIO utility macros for AVR microcontrollers
  * @author notweerdmonk
+ * @version 1.0.0
  * 
  * This header provides low-level macros for manipulating GPIO pins on AVR
  * microcontrollers, including DDR, PORT, and PIN register operations.

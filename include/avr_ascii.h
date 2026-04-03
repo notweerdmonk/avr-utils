@@ -25,6 +25,7 @@
  * @file avr_ascii.h
  * @brief ASCII character constants and escape sequences
  * @author notweerdmonk
+ * @version 1.0.0
  * 
  * This header provides ASCII character constants and escape sequences
  * for use in serial communication and terminal output.

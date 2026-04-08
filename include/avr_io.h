@@ -35,6 +35,7 @@
 #define _AVR_UTIL_IO_H_
 
 #include <stddef.h>
+#include <avr_utility.h>
 
 /** @brief Pin not connected marker */
 #define AVR_UTIL_PIN_NC -1

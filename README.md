@@ -22,10 +22,45 @@ A header-only C library providing utilities for AVR microcontrollers (ATmega fam
 
 ## Installation
 
-This is a header-only library. Copy the `include/` directory to your project and add it to your include path:
+This is a header-only library. Copy the `include/` directory to your project and
+add it to your include path:
 
-```bash
+```console
 avr-gcc -Ipath/to/avr-utils/include -mmcu=atmega328p ...
+```
+
+Yet another method is to add this repository as a `submodule` using `git`.
+
+```console
+git submodule add https://github.com/notweerdmonk/avr-utils libs/avr-utils
+```
+
+The project Makefile can then define variables specifying the path to the
+`include/` directory, the `-I` flags for the compiler and other pertinent file
+paths:
+
+```make
+export DEP_LIBS_MODULES := $(DEP_LIBS_MODULES) avr-utils
+
+ifeq ($(strip $(ROOT_DIR)),)
+ROOT_DIR := $(PROJECT_ROOT)
+endif
+
+ifeq ($(strip $(LIB_DIR)),)
+LIB_DIR := $(ROOT_DIR)/libs
+endif
+
+INCLUDE_DIRS := \
+$(foreach d, $(DEP_LIBS_MODULES), $(LIB_DIR)/$(d)/include)
+
+export INCLUDE_DIRS := \
+$(foreach i, $(INCLUDE_DIRS), $(realpath $(i)))
+export INCLUDE_HEADERS := \
+$(foreach dir, $(abspath $(INCLUDE_DIRS)), $(wildcard $(dir)/*.h))
+export INCLUDE := \
+$(foreach i, $(INCLUDE_DIRS), -I$(realpath $(i)))
+
+override CFLAGS += $(INCLUDE)
 ```
 
 ---
@@ -96,14 +131,14 @@ avr_util_word_to_hex(0x1234, hex_buf); // hex_buf = "1234"
 ```c
 #include <avr_ascii.h>
 
-// Send CRLF over UART
+/* Send CRLF over UART */
 uart_send(AVR_UTIL_CONSTANT_RETURN);
 uart_send(AVR_UTIL_CONSTANT_NEWLINE);
 
-// Or use the combined string
+/* Or use the combined string */
 uart_send_string(AVR_UTIL_CONSTANT_CRLF);
 
-// Convert digit to ASCII
+/* Convert digit to ASCII */
 char c = avr_util_ascii(5);  // c = '5'
 ```
 
@@ -147,7 +182,9 @@ char c = avr_util_ascii(5);  // c = '5'
 | `AVR_UTIL_DEPRECATED_FUNCTION(msg)` | Mark function as deprecated |
 | `AVR_UTIL_DEPRECATED_VARIABLE(msg)` | Mark variable as deprecated |
 | `AVR_UTIL_CONCAT(A, B)` | Token concatenation |
+| `AVR_UTIL_CONCAT_EXPAND(A, B)` | Token concatenation (expanded, no macro indirection) |
 | `AVR_UTIL_STRINGIFY(s)` | Token stringification |
+| `AVR_UTIL_STRINGIFY_HELPER(s)` | Token stringification (helper used by `AVR_UTIL_STRINGIFY`) |
 | `AVR_UTIL_BITMASK(byte)` | Generate 8-bit mask from bit position |
 | `AVR_UTIL_SET_MASK(x, y)` | Set bits in variable |
 | `AVR_UTIL_CLR_MASK(x, y)` | Clear bits in variable |
@@ -176,20 +213,20 @@ char c = avr_util_ascii(5);  // c = '5'
 | `AVR_UTIL_CONSTANT_BKSPACE` | `0x08` | Backspace |
 | `AVR_UTIL_CONSTANT_ESCAPE` | `0x1B` | Escape |
 | `AVR_UTIL_CONSTANT_DEL` | `0x7F` | Delete |
-| `AVR_UTIL_CONSTANT_CLEARSCREEN_STRING` | `"\x1b[H\x1b[2J"` | Clear terminal |
+| `AVR_UTIL_CONSTANT_CLEARSCREEN_STRING` | `"\x1b\x5b\x48\x1b\x5b\x32\x4a"` | Clear terminal |
 | `AVR_UTIL_CONSTANT_CRLF` | `"\r\n"` | CRLF sequence |
 
 ## Build
 
 The library is header-only and requires no build step. Include the headers in your AVR project:
 
-```bash
+```console
 avr-gcc -Iinclude -mmcu=atmega328p -Os main.c -o main.elf
 ```
 
 For functions with implementations (hex conversion), define `AVR_UTIL_UTILITY_IMPL` in one translation unit:
 
-```bash
+```console
 avr-gcc -Iinclude -mmcu=atmega328p -DAVR_UTIL_UTILITY_IMPL -Os main.c -o main.elf
 ```
 

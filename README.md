@@ -9,6 +9,7 @@ A header-only C library providing utilities for AVR microcontrollers (ATmega fam
 - **GPIO Manipulation** (`avr_io.h`) - Register read/write, pin direction, set/clear/toggle, immediate addressing macros for smaller code size, and software pin debouncing
 - **Utility Macros** (`avr_utility.h`) - Compiler attributes, preprocessor utilities, bitmask manipulation, atomic operations, PROGMEM access, and hex conversion functions
 - **ASCII Constants** (`avr_ascii.h`) - Control character definitions, escape sequences, and digit-to-ASCII conversion
+- **Tracing** (`avr_trace.h`) - Callback registration, trace prefixing, and unsigned-to-string conversion for logging/debug output
 
 ## Supported Devices
 
@@ -142,6 +143,29 @@ uart_send_string(AVR_UTIL_CONSTANT_CRLF);
 char c = avr_util_ascii(5);  // c = '5'
 ```
 
+### Tracing variables
+
+```c
+#include <avr_trace.h>
+
+/* The parameters file, func and line are required to prepend the log prefix */
+void trace_lcd_cursor(
+        const char *file,
+        const char *func,
+        size_t line
+) {
+    avr_trace_prefix(file, func, line);
+    struct cursor cur = avr_lcd_get_cursor();
+    avr_trace_puts("LCD cursor: ", sizeof("LCD cursor: ") - 1);
+    avr_trace_ulong(cur.row);
+    avr_trace_putch(':');
+    avr_trace_ulong(cur.col);
+    avr_trace_putch('\r');
+    avr_trace_putch('\n');
+}
+```
+
+
 ## API Reference
 
 ### avr_io.h - GPIO Utilities
@@ -215,6 +239,36 @@ char c = avr_util_ascii(5);  // c = '5'
 | `AVR_UTIL_CONSTANT_DEL` | `0x7F` | Delete |
 | `AVR_UTIL_CONSTANT_CLEARSCREEN_STRING` | `"\x1b\x5b\x48\x1b\x5b\x32\x4a"` | Clear terminal |
 | `AVR_UTIL_CONSTANT_CRLF` | `"\r\n"` | CRLF sequence |
+
+### avr_trace.h - Tracing API
+
+Macros:
+
+| Macro | Description |
+|-------|-------------|
+| `AVR_TRACE_STRINGIFY(x)` | Stringify token `x` |
+| `AVR_TRACE_FILE` | Expands to `__FILE__` |
+| `AVR_TRACE_FUNC` | Expands to `__func__` |
+| `AVR_TRACE_LINE` | Expands to `__LINE__` |
+
+Types / callbacks:
+
+| Declaration | Description |
+|-------------|-------------|
+| `trace_fn_puts` | Callback: `void (*)(const char *s, size_t n)` |
+| `trace_fn_putch` | Callback: `void (*)(char c)` |
+| `struct avr_string_view` | `{ const char *p; size_t n; }` |
+
+Functions:
+
+| Declaration | Description |
+|-------------|-------------|
+| `avr_trace_register_fn(puts, putch)` | Register trace sink callbacks |
+| `avr_trace_putch(c)` | Route one char to the registered putch sink |
+| `avr_trace_puts(s, n)` | Route n chars to the registered puts sink |
+| `avr_trace_ulongtos(ul)` | Convert `size_t` to a `struct avr_string_view` |
+| `avr_trace_ulong(ul)` | Print `ul` as decimal via the puts sink |
+| `avr_trace_prefix(file, func, line)` | Print `file: func: line: ` prefix |
 
 ## Build
 
